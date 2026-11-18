@@ -1,0 +1,44 @@
+# Claude Code / AI tool files
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.mcp.json
+
+# OMNeT++ build output
+out/
+results/
+*.o
+*.d
+*.so
+*.dll
+*.exe
+*.elf
+*.dylib
+
+# OMNeT++ simulation output (too big and regenerated on every run)
+*.vec
+*.vci
+*.sca
+*.vsf
+*.ci
+*.ps
+*.pdf.tmp
+
+# Python (plotting scripts)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors / IDE junk
+.vscode/
+.idea/
+.metadata/
+*.swp
+*.bak
+*~
+
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
