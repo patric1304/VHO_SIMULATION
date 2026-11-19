@@ -17,6 +17,9 @@ network VHONetwork
             @display("p=50,30");
         }
         configurator: Ipv4NetworkConfigurator {
+            // one flat subnet for everyone, otherwise the server gets no
+            // route to the phone once it roams to the other AP
+            assignDisjunctSubnetAddresses = false;
             @display("p=50,80");
         }
         radioMedium: Ieee80211ScalarRadioMedium {
@@ -24,20 +27,26 @@ network VHONetwork
         }
         // the phone, starts at the Wi-Fi AP and walks towards the "LTE" cell
         mobileNode: WirelessHost {
-            @display("p=100,300;i=device/cellphone");
+            @display("p=100,250;i=device/cellphone");
         }
         wifiAP: AccessPoint {
-            @display("p=200,100;i=device/accesspoint");
+            @display("p=100,200;i=device/accesspoint");
         }
         // INET has no LTE model, so this is a 2nd AP with a bigger range
         // (see PLAN_PERSON_A.md, open question about Simu5G)
         lteBS: AccessPoint {
-            @display("p=700,100;i=device/accesspoint");
+            @display("p=700,200;i=device/accesspoint");
+        }
+        // one switch so both APs and the server share a single IP subnet.
+        // that way the phone keeps its address when it roams between them.
+        switch: EthernetSwitch {
+            @display("p=450,180;i=device/switch");
         }
         server: StandardHost {
-            @display("p=450,250;i=device/server");
+            @display("p=450,280;i=device/server");
         }
     connections:
-        server.ethg++ <--> Eth100M <--> wifiAP.ethg++;
-        server.ethg++ <--> Eth100M <--> lteBS.ethg++;
+        wifiAP.ethg++ <--> Eth100M <--> switch.ethg++;
+        lteBS.ethg++ <--> Eth100M <--> switch.ethg++;
+        switch.ethg++ <--> Eth100M <--> server.ethg++;
 }
