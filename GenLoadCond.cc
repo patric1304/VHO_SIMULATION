@@ -13,7 +13,8 @@
 // (cell full) or below 0 (no such MS in the cell) does not happen.
 //
 // To avoid the case when the cell runs out of resources, the allowed maximum
-// is capacity - minFreeCapacity: the modelled MS always keeps some capacity.
+// is at most capacity - minFreeCapacity: the modelled MS always keeps some capacity.
+// The load stays between minLoad and maxLoad (set by the scenario).
 //
 #include <omnetpp.h>
 #include <vector>
@@ -28,7 +29,8 @@ class GenLoadCond : public cSimpleModule
   private:
     cMessage *timer = nullptr;
     double capacity = 0;          // [kbps]
-    double maxLoad = 0;           // [kbps] capacity - minFreeCapacity
+    double minLoad = 0;           // [kbps] lowest load allowed (scenario)
+    double maxLoad = 0;           // [kbps] highest load allowed (scenario)
     double load = 0;              // [kbps] capacity used by the other MSs in the cell
     std::vector<double> loadChanges;
     bool first = true;
@@ -53,13 +55,14 @@ Define_Module(GenLoadCond);
 void GenLoadCond::initialize()
 {
     capacity = par("capacity");
-    maxLoad = capacity - par("minFreeCapacity").doubleValue();
+    minLoad = par("minLoad");
+    maxLoad = par("maxLoad");
     load = par("initialLoad");
     loadChanges = cStringTokenizer(par("loadChanges").stringValue()).asDoubleVector();
-    if (capacity <= 0 || maxLoad < 0 || maxLoad > capacity)
-        throw cRuntimeError("genLoadCond: need capacity > 0 and 0 <= minFreeCapacity <= capacity");
-    if (load < 0 || load > maxLoad)
-        throw cRuntimeError("genLoadCond: need 0 <= initialLoad <= capacity - minFreeCapacity");
+    if (capacity <= 0 || maxLoad > capacity - par("minFreeCapacity").doubleValue())
+        throw cRuntimeError("genLoadCond: need capacity > 0 and maxLoad <= capacity - minFreeCapacity");
+    if (minLoad < 0 || load < minLoad || load > maxLoad)
+        throw cRuntimeError("genLoadCond: need 0 <= minLoad <= initialLoad <= maxLoad");
     if (loadChanges.empty())
         throw cRuntimeError("genLoadCond: loadChanges is empty");
 
@@ -85,20 +88,20 @@ void GenLoadCond::handleMessage(cMessage *msg)
     else {
         double change = loadChanges[intuniform(0, loadChanges.size() - 1)];
         double newLoad = load + change;
-        if (newLoad >= 0 && newLoad <= maxLoad) {
+        if (newLoad >= minLoad && newLoad <= maxLoad) {
             loadTimeIntegral += load * (simTime() - lastChange).dbl();
             lastChange = simTime();
             load = newLoad;
             acceptedChanges++;
             loadVector.record(load);
-            EV << "genLoadCond: a MS " << (change > 0 ? "entered" : "left") << " the cell ("
-               << change << " kbps), load " << load << " / " << capacity << " kbps\n";
+            EV << "genLoadCond: " << (change > 0 ? "a MS entered the cell" : change < 0 ? "a MS left the cell" : "no change")
+               << " (" << change << " kbps), load " << load << " / " << capacity << " kbps\n";
             sendAvailableCapacity();
         }
         else {
             rejectedChanges++;
             EV << "genLoadCond: change " << change << " kbps ignored (load would be "
-               << newLoad << ", allowed 0.." << maxLoad << " kbps)\n";
+               << newLoad << ", allowed " << minLoad << ".." << maxLoad << " kbps)\n";
         }
     }
 
@@ -109,6 +112,7 @@ void GenLoadCond::sendAvailableCapacity()
 {
     CondUpdate *update = new CondUpdate("availableCapacity");
     update->setValue(capacity - load);
+    send(update->dup(), "advOut");   // the cell advertises its free capacity
     send(update, "out");
 }
 

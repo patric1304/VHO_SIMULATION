@@ -31,32 +31,26 @@ simple Svr
         input in;        // from gen
         input destIn;    // from dest: "file completely transmitted"
         input algIn;     // from alg: chosen network
-        output algOut;   // to alg: selection request / file done
+        output algOut;   // to alg: selection request
         output out[];    // to the sub-networks
 }
 
 //
 // alg: the algorithm that selects the sub-network for each file.
-//   "random" - random cell selection (each network with equal probability)
-//   "cs"     - consumer surplus algorithm (paper, section III-A)
+//   "advertised" - every cell advertises its free capacity (capacity - load);
+//                  the cell that announces the most free capacity is chosen
+//   "random"     - random cell selection, each network with equal probability
+//                  (kept as a reference)
 //
 simple Alg
 {
     parameters:
-        string algorithm = default("random");    // "random" or "cs"
-
-        // --- consumer surplus parameters (only used when algorithm = "cs") ---
-        // Rate advertised by each network, used while there are no measured
-        // delays yet. 384 kb/s = highest UMTS rate of a MS (course slide 36).
-        string advertisedRates = default("384 384");   // [kbps], one per network
-        string prices = default("1 1");                // cost per Mbit, one per network
-        double utilityMax = default(30);               // paper: maximum utility 30
-        double tc1 @unit(s) = default(5s);             // end of the satisfaction zone
-        double tc2 @unit(s) = default(10s);            // maximum tolerated delay (paper: 10 s)
+        string algorithm = default("advertised");   // "advertised" or "random"
         @display("i=block/dispatch");
     gates:
-        input in;
-        output out;
+        input in;        // from svr: selection request
+        output out;      // to svr: chosen network
+        input advIn[];   // from the cells: advertised free capacity
 }
 
 //
@@ -99,7 +93,7 @@ simple Datbuffer
 simple Dlay
 {
     parameters:
-        int ipPacketLength = default(8000);                 // [bits] 1000 bytes, as in the paper
+        int ipPacketLength = default(12000);                // [bits] L_IP = 1500 bytes x 8
         double minTransferRate @unit(kbps) = default(8kbps); // paper: user is never dropped, gets at least 8 kb/s
         @display("i=block/delay");
     gates:
@@ -133,7 +127,10 @@ simple Loop
 // We avoid the situation when the cell runs out of resources: the other MSs
 // can use at most (capacity - minFreeCapacity), so the modelled MS always has
 // at least minFreeCapacity (default: 32 kb/s, the smallest UMTS rate).
-// Set minFreeCapacity = 0kbps to let the load reach the full capacity.
+//
+// The load moves between minLoad and maxLoad. This is how a scenario sets a
+// medium or a high load: with thousands of random changes over a long run,
+// the initial load alone is soon forgotten.
 //
 simple GenLoadCond
 {
@@ -141,11 +138,15 @@ simple GenLoadCond
         double capacity @unit(kbps);
         double initialLoad @unit(kbps);
         double minFreeCapacity @unit(kbps) = default(32kbps);
+        double minLoad @unit(kbps) = default(0kbps);
+        double maxLoad @unit(kbps) = default(capacity - minFreeCapacity);
         volatile double changeInterval @unit(s) = default(exponential(20s));  // course: "several tens of seconds"
-        string loadChanges = default("-384 -320 -256 -192 -128 -112 -96 -80 -64 -48 -32 32 48 64 80 96 112 128 192 256 320 384"); // [kbps]
+        // a random number -4..4 picks the change: 0 -> 0, 1 -> 32, 2 -> 48, 3 -> 64, 4 -> 128 (and - for -1..-4)
+        string loadChanges = default("-128 -64 -48 -32 0 32 48 64 128"); // [kbps]
         @display("i=block/cogwheel");
     gates:
-        output out;
+        output out;      // to dlay: free capacity
+        output advOut;   // the same value, advertised to alg
 }
 
 //
@@ -158,7 +159,8 @@ simple GenRadioCond
 {
     parameters:
         volatile double changeInterval @unit(s) = default(0.4s);
-        string transferRates = default("32 48 64 80 96 112 128 192 256 320 384"); // [kbps]
+        // a random number 1..5 picks the max transfer rate: 1 -> 32, 2 -> 48, 3 -> 64, 4 -> 128, 5 -> 256
+        string transferRates = default("32 48 64 128 256"); // [kbps]
         @display("i=block/cogwheel");
     gates:
         output out;

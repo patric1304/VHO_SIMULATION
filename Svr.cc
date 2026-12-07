@@ -73,9 +73,8 @@ void Svr::handleMessage(cMessage *msg)
     }
     else if (FileDone *done = dynamic_cast<FileDone *>(msg)) {
         // dest: the file has been completely transmitted, the server can send the next one.
-        // Forward the notice to alg, so that it can learn the networks' transfer rates.
         busy = false;
-        send(done, "algOut");
+        delete done;
         tryDispatch();
     }
     else {

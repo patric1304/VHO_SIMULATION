@@ -26,6 +26,7 @@ module UmtsNetwork
     gates:
         input in;
         output out;
+        output adv;      // the cell advertises its free capacity (to alg)
 
     submodules:
         genLoadCond: GenLoadCond {
@@ -51,6 +52,7 @@ module UmtsNetwork
         in --> datbuffer.in;
         datbuffer.out --> dlay.in;
         genLoadCond.out --> dlay.loadIn;
+        genLoadCond.advOut --> adv;
         genRadioCond.out --> dlay.radioIn;
         dlay.out --> loop.in;
         loop.back --> datbuffer.loopIn;
