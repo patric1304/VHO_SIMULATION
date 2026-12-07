@@ -37,20 +37,16 @@ simple Svr
 
 //
 // alg: the algorithm that selects the sub-network for each file.
-//   "advertised" - every cell advertises its free capacity (capacity - load);
-//                  the cell that announces the most free capacity is chosen
-//   "random"     - random cell selection, each network with equal probability
-//                  (kept as a reference)
 //
 simple Alg
 {
     parameters:
-        string algorithm = default("advertised");   // "advertised" or "random"
+        string algorithm = default("advertised");
         @display("i=block/dispatch");
     gates:
-        input in;        // from svr: selection request
-        output out;      // to svr: chosen network
-        input advIn[];   // from the cells: advertised free capacity
+        input in;
+        output out;
+        input advIn[];
 }
 
 //
@@ -93,7 +89,7 @@ simple Datbuffer
 simple Dlay
 {
     parameters:
-        int ipPacketLength = default(12000);                // [bits] L_IP = 1500 bytes x 8
+        int ipPacketLength = default(12000);                // [bits]
         double minTransferRate @unit(kbps) = default(8kbps); // paper: user is never dropped, gets at least 8 kb/s
         @display("i=block/delay");
     gates:
@@ -127,10 +123,7 @@ simple Loop
 // We avoid the situation when the cell runs out of resources: the other MSs
 // can use at most (capacity - minFreeCapacity), so the modelled MS always has
 // at least minFreeCapacity (default: 32 kb/s, the smallest UMTS rate).
-//
-// The load moves between minLoad and maxLoad. This is how a scenario sets a
-// medium or a high load: with thousands of random changes over a long run,
-// the initial load alone is soon forgotten.
+// Set minFreeCapacity = 0kbps to let the load reach the full capacity.
 //
 simple GenLoadCond
 {
@@ -141,12 +134,11 @@ simple GenLoadCond
         double minLoad @unit(kbps) = default(0kbps);
         double maxLoad @unit(kbps) = default(capacity - minFreeCapacity);
         volatile double changeInterval @unit(s) = default(exponential(20s));  // course: "several tens of seconds"
-        // a random number -4..4 picks the change: 0 -> 0, 1 -> 32, 2 -> 48, 3 -> 64, 4 -> 128 (and - for -1..-4)
         string loadChanges = default("-128 -64 -48 -32 0 32 48 64 128"); // [kbps]
         @display("i=block/cogwheel");
     gates:
-        output out;      // to dlay: free capacity
-        output advOut;   // the same value, advertised to alg
+        output out;
+        output advOut;
 }
 
 //
@@ -159,7 +151,6 @@ simple GenRadioCond
 {
     parameters:
         volatile double changeInterval @unit(s) = default(0.4s);
-        // a random number 1..5 picks the max transfer rate: 1 -> 32, 2 -> 48, 3 -> 64, 4 -> 128, 5 -> 256
         string transferRates = default("32 48 64 128 256"); // [kbps]
         @display("i=block/cogwheel");
     gates:

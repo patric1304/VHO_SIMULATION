@@ -1,12 +1,6 @@
 //
 // alg: the network selection algorithm (see Modules.ned).
 //
-// "advertised": every cell advertises its free capacity (capacity - load of the
-// other users) each time it changes. For each file, alg picks the cell that
-// announces the most free capacity. Ties are broken at random.
-//
-// "random": every network is chosen with the same probability (reference).
-//
 #include <omnetpp.h>
 #include <vector>
 #include "VhoMessages_m.h"
@@ -19,7 +13,7 @@ class Alg : public cSimpleModule
 {
   private:
     bool advertisedMode = true;
-    std::vector<double> advertised;   // last free capacity announced by each cell [kbps], -1 = not known yet
+    std::vector<double> advertised;
     std::vector<long> timesChosen;
 
   protected:
@@ -73,7 +67,6 @@ int Alg::chooseAdvertised(int numNetworks)
     if ((int)advertised.size() < numNetworks)
         throw cRuntimeError("alg: %d networks but only %d advertisement gates", numNetworks, (int)advertised.size());
 
-    // the cells that announce the most free capacity
     std::vector<int> best;
     for (int i = 0; i < numNetworks; i++) {
         EV << "alg (advertised): network" << i + 1 << " announces " << advertised[i] << " kbps free\n";

@@ -51,7 +51,6 @@ network VhoNetwork
 
         dest.svrOut --> svr.destIn;
 
-        // each cell advertises its free capacity to alg (index 0 = network1)
         network1.adv --> alg.advIn++;
         network2.adv --> alg.advIn++;
 }

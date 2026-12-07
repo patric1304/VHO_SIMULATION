@@ -37,7 +37,7 @@ def parse_sca(path):
                 file_length = int(parts[2].strip('"'))
             elif parts[0] == "scalar":
                 values[parts[2]] = float(parts[3])
-                if parts[2] == "meanCellLoad":   # one per cell: keep the network name
+                if parts[2] == "meanCellLoad":
                     values[parts[1].split(".")[1] + ".meanCellLoad"] = float(parts[3])
                 current_stat = None
             elif parts[0] == "statistic":
@@ -93,7 +93,6 @@ def main():
         plot(summary)
 
 
-# One color per network in every chart; marker shape and a direct label repeat it.
 STYLE = {"network1": ("#257de0", "#bcd8f6", "o", "network1 = celula mare (capacitate 1024 kb/s)"),
          "network2": ("#f47230", "#fbd0b9", "s", "network2 = celula mică (capacitate 512 kb/s)")}
 ALGO_STYLE = {"advertised": ("#6a4ce2", "-", "advertised (după capacitatea liberă anunțată)"),
@@ -125,18 +124,17 @@ def plot(summary):
             ax.spines[side].set_visible(False)
 
     def size_axis(ax, x):
-        ax.set_xticks([0, 50, 100, 150, 200])   # 10 and 20 kB labels would collide; markers show each size
+        ax.set_xticks([0, 50, 100, 150, 200])
         ax.set_xlim(0, max(x) * 1.12)
         ax.set_xlabel("Mărimea fișierului transferat [kB]")
 
     def end_labels(ax, x, ends, unit, tol):
-        """Value labels at the line ends, pushed apart when the two values are close."""
         keys = [k for k in ends if not math.isnan(ends[k])]
         text = {k: f"{ends[k]:.1f}{unit}".replace(".", ",") for k in keys}
         for k in keys:
             others = [o for o in keys if o != k]
             if others and text[others[0]] == text[k] and k != keys[0]:
-                continue   # same printed value: one label is enough
+                continue
             dy = 0
             if others and abs(ends[others[0]] - ends[k]) < tol and text[others[0]] != text[k]:
                 dy = 7 if ends[k] > ends[others[0]] else -7
@@ -144,7 +142,7 @@ def plot(summary):
                         textcoords="offset points", va="center", color=INK, fontsize=10)
 
     def save(fig, fname, title, subtitle, footnote):
-        fig.tight_layout(rect=(0, 0.04, 1, 0.88))   # before the titles, so it leaves room only once
+        fig.tight_layout(rect=(0, 0.04, 1, 0.88))
         fig.text(0.01, 0.975, title, ha="left", va="top", fontsize=15, fontweight="bold", color=INK)
         fig.text(0.01, 0.915, subtitle, ha="left", va="top", fontsize=11, color=INK2)
         fig.text(0.01, 0.015, footnote, ha="left", fontsize=9.5, color=INK2)
@@ -153,8 +151,6 @@ def plot(summary):
         plt.close(fig)
         print(f"saved {os.path.normpath(out)}")
 
-    # 1-2: delay and late files vs file size (paper Fig. 4 and 5), all files together,
-    # advertised compared with random selection as a reference
     for metric, fname, title, subtitle, ylabel, unit in [
             (0, "file_delay.png", "Cât durează, în medie, transferul unui fișier",
              "Timpul de la trimiterea fișierului de către server până la sosirea lui complet la destinație",
@@ -185,13 +181,11 @@ def plot(summary):
             size_axis(ax, x)
             style_axes(ax, TITLES[config])
         axes[0][0].set_ylabel(ylabel)
-        # late files: the left panel's lines cross its middle, the right panel's top left is empty
         axes[0][0 if metric == 0 else -1].legend(frameon=False, loc="upper left", fontsize=10)
         save(fig, fname, title, subtitle,
              "Fiecare punct = media a 10 simulări independente de câte 100000 s, pe toate fișierele (ambele celule). "
              "Random = doar referință (mobilul nu folosește nicio informație).")
 
-    # 3: which cell the mobile chooses
     fig, axes = plt.subplots(1, len(configs), figsize=(12, 5), sharey=True, squeeze=False)
     for ax, config in zip(axes[0], configs):
         rows = summary[config]
@@ -219,7 +213,6 @@ def plot(summary):
          "Procentul de fișiere trimise pe fiecare celulă: mobilul alege celula care anunță mai multă capacitate liberă",
          FOOTNOTE)
 
-    # 4: how loaded each cell is in each scenario: explains the delays above
     fig, ax = plt.subplots(figsize=(12, 4.6))
     labels, y = [], 0
     for config in configs:
@@ -235,7 +228,7 @@ def plot(summary):
                     ha="center", va="center", color=INK, fontsize=9.5)
             labels.append(f"{TITLES[config].split(':')[0]}\n{n} (celula {'mare' if n == 'network1' else 'mică'})")
             y += 1
-        y += 0.4   # gap between the scenarios
+        y += 0.4
     ax.set_yticks([0, 1, 2.4, 3.4][:len(labels)])
     ax.set_yticklabels(labels, fontsize=10)
     ax.invert_yaxis()
@@ -248,6 +241,35 @@ def plot(summary):
          "Capacitatea fiecărei celule, împărțită între ce ocupă ceilalți utilizatori (media în timp) și ce rămâne liber",
          "Celula anunță capacitatea liberă; mobilul primește min(capacitatea liberă, rata permisă de semnalul radio: "
          "32-256 kb/s). Media pe cele 60 de simulări ale fiecărui scenariu.")
+
+    fig, axes = plt.subplots(1, len(configs), figsize=(12, 5.4), sharey=True, squeeze=False)
+    width = 0.38
+    for ax, config in zip(axes[0], configs):
+        rows = [r for r in summary[config] if round(r["fileLength"] / 8 / 1060) in (80, 100)]
+        groups = [(n, r) for n in NETWORKS for r in rows]
+        for k, (algo, ref) in enumerate((("advertised", config), ("random", REFERENCE[config]))):
+            if ref not in summary:
+                continue
+            color, _, label = ALGO_STYLE[algo]
+            refrows = {r["fileLength"]: r for r in summary[ref]}
+            values = [refrows[r["fileLength"]][n][1] for n, r in groups]
+            xs = [i + (k - 0.5) * width for i in range(len(groups))]
+            ax.bar(xs, values, width=width, color=color, edgecolor="white", linewidth=1.5, label=label)
+            for x, v in zip(xs, values):
+                ax.text(x, v + 1.2, f"{v:.0f}%", ha="center", va="bottom", color=INK, fontsize=9.5)
+        ax.set_xticks(range(len(groups)))
+        ax.set_xticklabels([f"{n}\n{round(r['fileLength'] / 8 / 1060)} kB" for n, r in groups])
+        for i, (n, _) in enumerate(groups):
+            ax.get_xticklabels()[i].set_color(STYLE[n][0])
+        ax.axvline(len(rows) - 0.5, color=GRID, linewidth=1)
+        ax.set_ylim(0, 70)
+        style_axes(ax, TITLES[config])
+    axes[0][0].set_ylabel("Fișiere întârziate [%]")
+    axes[0][0].legend(frameon=False, loc="upper left", fontsize=10)
+    save(fig, "late_files_per_cell.png", "Câte fișiere întârzie în fiecare celulă",
+         "Procentul de fișiere al căror transfer a durat peste 10 s, separat pentru fiecare celulă",
+         "Fiecare bară = media a 10 simulări de câte 100000 s. Doar 80 și 100 kB: sub 80 kB aproape nimic "
+         "nu întârzie, la 200 kB aproape totul.")
 
 
 if __name__ == "__main__":

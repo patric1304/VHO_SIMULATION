@@ -13,8 +13,7 @@
 // (cell full) or below 0 (no such MS in the cell) does not happen.
 //
 // To avoid the case when the cell runs out of resources, the allowed maximum
-// is at most capacity - minFreeCapacity: the modelled MS always keeps some capacity.
-// The load stays between minLoad and maxLoad (set by the scenario).
+// is capacity - minFreeCapacity: the modelled MS always keeps some capacity.
 //
 #include <omnetpp.h>
 #include <vector>
@@ -29,8 +28,8 @@ class GenLoadCond : public cSimpleModule
   private:
     cMessage *timer = nullptr;
     double capacity = 0;          // [kbps]
-    double minLoad = 0;           // [kbps] lowest load allowed (scenario)
-    double maxLoad = 0;           // [kbps] highest load allowed (scenario)
+    double minLoad = 0;
+    double maxLoad = 0;
     double load = 0;              // [kbps] capacity used by the other MSs in the cell
     std::vector<double> loadChanges;
     bool first = true;
@@ -112,7 +111,7 @@ void GenLoadCond::sendAvailableCapacity()
 {
     CondUpdate *update = new CondUpdate("availableCapacity");
     update->setValue(capacity - load);
-    send(update->dup(), "advOut");   // the cell advertises its free capacity
+    send(update->dup(), "advOut");
     send(update, "out");
 }
 

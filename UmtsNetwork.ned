@@ -26,7 +26,7 @@ module UmtsNetwork
     gates:
         input in;
         output out;
-        output adv;      // the cell advertises its free capacity (to alg)
+        output adv;
 
     submodules:
         genLoadCond: GenLoadCond {
