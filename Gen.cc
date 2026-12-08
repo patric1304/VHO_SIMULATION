@@ -13,7 +13,6 @@ class Gen : public cSimpleModule
   private:
     cMessage *genTimer = nullptr;
     int numGenerated = 0;
-    int maxFiles = -1;
 
   protected:
     virtual void initialize() override;
@@ -28,7 +27,6 @@ Define_Module(Gen);
 
 void Gen::initialize()
 {
-    maxFiles = par("maxFiles");
     genTimer = new cMessage("genTimer");
     WATCH(numGenerated);
     scheduleAt(simTime() + par("interArrivalTime").doubleValue(), genTimer);
@@ -45,7 +43,6 @@ void Gen::handleMessage(cMessage *msg)
     char name[32];
     snprintf(name, sizeof(name), "file-%d", numGenerated);
     VhoFile *file = new VhoFile(name);
-    file->setFileId(numGenerated);
     file->setFileLength(length);
     file->setRemaining(length);
     file->setGenTime(simTime());
@@ -54,8 +51,7 @@ void Gen::handleMessage(cMessage *msg)
     EV << "gen: created " << name << ", length " << length << " bits\n";
     send(file, "out");
 
-    if (maxFiles < 0 || numGenerated < maxFiles)
-        scheduleAt(simTime() + par("interArrivalTime").doubleValue(), genTimer);
+    scheduleAt(simTime() + par("interArrivalTime").doubleValue(), genTimer);
 }
 
 void Gen::finish()

@@ -10,7 +10,6 @@ namespace vho;
 //
 message VhoFile
 {
-    int fileId;
     int64_t fileLength;      // total length of the file [bits]
     int64_t remaining;       // bits not transmitted yet
     int64_t packetLength;    // length of the IP packet currently being sent [bits] (set by dlay)
@@ -26,7 +25,6 @@ message VhoFile
 message SelRequest
 {
     int numNetworks;
-    int64_t fileLength;      // [bits]
 }
 
 //
@@ -43,9 +41,6 @@ message SelReply
 //
 message FileDone
 {
-    int networkIndex;
-    int64_t fileLength;      // [bits]
-    simtime_t transferDelay; // time from svr to dest
 }
 
 //

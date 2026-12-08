@@ -77,9 +77,6 @@ void Dest::handleMessage(cMessage *msg)
 
     // inform the server that the file has been completely transmitted
     FileDone *done = new FileDone("fileDone");
-    done->setNetworkIndex(file->getNetworkIndex());
-    done->setFileLength(file->getFileLength());
-    done->setTransferDelay(transfer);
     send(done, "svrOut");
 
     delete file;

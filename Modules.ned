@@ -12,7 +12,6 @@ simple Gen
     parameters:
         volatile double interArrivalTime @unit(s) = default(exponential(60s));
         volatile int fileLength = default(1696480);   // [bits]
-        int maxFiles = default(-1);                   // -1 = no limit
         @display("i=block/source");
     gates:
         output out;

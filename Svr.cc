@@ -93,7 +93,6 @@ void Svr::tryDispatch()
 
     SelRequest *request = new SelRequest("selRequest");
     request->setNumNetworks(gateSize("out"));
-    request->setFileLength(pending->getFileLength());
     send(request, "algOut");
 }
 
