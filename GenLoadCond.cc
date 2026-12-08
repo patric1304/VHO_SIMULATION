@@ -1,19 +1,9 @@
 //
 // genLoadCond: load conditions generator of a UMTS cell (see Modules.ned).
 //
-// Course, slide "The model of an UMTS cell":
-//   - the cell has a maximum capacity (1 Mb/s) and starts from an initial load
-//   - at intervals of several tens of seconds a MS enters or leaves the cell,
-//     so the cell load increases or decreases with one of the UMTS rates
-//     {32, ..., 384} kb/s, without exceeding the maximum capacity
-//   - the remaining capacity may be allocated to the modelled MS
-//
-// The array 'loadChanges' holds those rates with + (MS enters) and
-// - (MS leaves). A change that would take the load above the allowed maximum
-// (cell full) or below 0 (no such MS in the cell) does not happen.
-//
-// To avoid the case when the cell runs out of resources, the allowed maximum
-// is capacity - minFreeCapacity: the modelled MS always keeps some capacity.
+// Course slide 36: a MS enters or leaves the cell at random intervals and the
+// load changes by one of the values in loadChanges. A change that would take
+// the load outside [minLoad, maxLoad] is ignored.
 //
 #include <omnetpp.h>
 #include <vector>

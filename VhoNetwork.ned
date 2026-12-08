@@ -1,16 +1,6 @@
 //
-// System level of the VHO model: course Lecture 8, slide "Modelling a
-// heterogeneous network" (figure with gen, svr, alg, dest, network1, network2),
-// and paper Fig. 1.
-//
-//   gen      - data generator, creates 'files' at certain time intervals
-//   svr      - server: stores the files in a queue and transmits one file on
-//              the sub-network chosen by alg
-//   alg      - the algorithm that selects the sub-network
-//   dest     - sink: collects statistics, deletes the messages and informs the
-//              server when a file has been completely transmitted
-//   network1 - UMTS cell with the bigger capacity
-//   network2 - UMTS cell with the smaller capacity
+// System level: course slide 31, paper Fig. 1.
+// network1 is the cell with the bigger capacity, network2 the smaller one.
 //
 network VhoNetwork
 {

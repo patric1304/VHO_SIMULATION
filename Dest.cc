@@ -1,12 +1,7 @@
 //
 // dest: the sink (see Modules.ned).
-//
-// Statistics, per sub-network and in total:
-//   - file transfer delay: from svr to dest (time spent in the sub-network);
-//     this is the 'file delay' of the paper (Fig. 4)
-//   - total file delay: from gen to dest (includes the waiting time in svr)
-//   - late files: files whose transfer delay exceeds toleratedDelay
-//     (paper Fig. 5; a late file is still accepted, only counted)
+// fileDelay = svr -> dest (paper Fig. 4), totalFileDelay = gen -> dest.
+// A late file (delay > toleratedDelay) is still accepted, only counted (Fig. 5).
 //
 #include <omnetpp.h>
 #include <string>

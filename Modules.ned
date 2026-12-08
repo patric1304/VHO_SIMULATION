@@ -117,13 +117,9 @@ simple Loop
 //
 // genLoadCond: load conditions generator for a UMTS cell (course slide 36).
 // At random intervals a MS enters or leaves the cell: the load changes with one
-// of the UMTS transfer rates, positive (MS enters) or negative (MS leaves),
-// without exceeding the maximum capacity of the cell (and without going below 0).
-//
-// We avoid the situation when the cell runs out of resources: the other MSs
-// can use at most (capacity - minFreeCapacity), so the modelled MS always has
-// at least minFreeCapacity (default: 32 kb/s, the smallest UMTS rate).
-// Set minFreeCapacity = 0kbps to let the load reach the full capacity.
+// of the values in loadChanges (+ MS enters, - MS leaves), and stays between
+// minLoad and maxLoad. maxLoad can be at most capacity - minFreeCapacity, so
+// the cell never runs out of resources for the modelled MS.
 //
 simple GenLoadCond
 {

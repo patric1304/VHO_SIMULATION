@@ -1,10 +1,6 @@
 //
-// Messages of the VHO simulation model.
-//
-// Following the course (Lecture 8, "Modelling a heterogeneous network") and the
-// paper (Todinca & Cernazanu-Glavan, SACI 2013), the data transfer is modelled
-// at IP level: a 'file' is one OMNeT++ message whose length is decreased by
-// the length of an IP packet every time it passes through the loop module.
+// Messages of the VHO model. A 'file' is one message; loop decreases its
+// length by one IP packet each time it passes.
 //
 namespace vho;
 
@@ -42,8 +38,8 @@ message SelReply
 }
 
 //
-// dest -> svr (-> alg): a file has been completely transmitted, so the server
-// can transmit the next file. Also used by alg to learn the networks' rates.
+// dest -> svr: a file has been completely transmitted, so the server can
+// transmit the next file.
 //
 message FileDone
 {

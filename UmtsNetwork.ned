@@ -1,20 +1,6 @@
 //
-// The model of a sub-network: course Lecture 8, slide "Example: the model of a
-// sub-network" (datbuffer, dlay, loop, genLoadCond, genRadioCond), and paper
-// Fig. 2. The cell itself is a UMTS cell (course slide "The model of an UMTS
-// cell", paper section II-D).
-//
-//   datbuffer    - stores the file that is going to be transmitted
-//   dlay         - delay of one IP packet:
-//                    delay_IP = length_IP_packet / (1000 * transfer_rate)
-//                  with transfer_rate = min(available cell capacity,
-//                                           rate allowed by radio conditions)
-//   loop         - decreases the file length with the length of an IP packet;
-//                  when it reaches zero the file goes to dest, otherwise back
-//                  to datbuffer for the next IP packet
-//   genLoadCond  - load conditions generator (a MS enters / leaves the cell)
-//   genRadioCond - radio conditions generator (quality of the radio link of
-//                  the modelled MS)
+// A sub-network (UMTS cell): course slide 33, paper Fig. 2.
+// The submodules are described in Modules.ned.
 //
 module UmtsNetwork
 {
